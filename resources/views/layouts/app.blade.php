@@ -77,6 +77,44 @@
             padding: 12px 16px;
             margin-bottom: 16px;
         }
+        .flash.error {
+            background: #fdecea;
+            color: #b3261e;
+            border-color: #f6c5c0;
+        }
+        .section-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+        .section-grid a { text-decoration: none; color: inherit; }
+        dl.kv { margin: 0; }
+        dl.kv div { display: flex; gap: 8px; padding: 6px 0; border-bottom: 1px solid #eef1f4; flex-wrap: wrap; }
+        dl.kv div:last-child { border-bottom: none; }
+        dl.kv dt { flex: 0 0 220px; color: #4a5057; font-size: 13px; font-weight: 600; }
+        dl.kv dd { margin: 0; flex: 1; font-size: 13px; word-break: break-all; }
+        code, dl.kv dd code { background: #f4f6f8; border-radius: 4px; padding: 2px 6px; font-size: 12px; }
+        table.data { width: 100%; border-collapse: collapse; font-size: 13px; }
+        table.data th, table.data td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #eef1f4; }
+        table.data th { color: #4a5057; font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; }
+        pre.dump {
+            background: #16191f;
+            color: #d6e0ea;
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+        form.inline-form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+        form.inline-form input[type=number], form.inline-form input[type=text] {
+            border: 1px solid #c7cbd1; border-radius: 6px; padding: 8px 10px; font-size: 14px;
+        }
+        textarea.settings-input {
+            width: 100%; min-height: 110px; font-family: monospace; font-size: 13px;
+            border: 1px solid #c7cbd1; border-radius: 6px; padding: 10px;
+        }
+        .muted { color: #8a8f96; font-size: 13px; }
+        .warning {
+            background: #fff8e6; color: #8a6100; border: 1px solid #f0dca3;
+            border-radius: 8px; padding: 10px 14px; font-size: 13px; margin: 8px 0;
+        }
     </style>
 </head>
 <body>
@@ -97,6 +135,9 @@
     <main>
         @if (session('success'))
             <div class="flash">{{ session('success') }}</div>
+        @endif
+        @if (session('error'))
+            <div class="flash error">{{ session('error') }}</div>
         @endif
         @yield('content')
     </main>

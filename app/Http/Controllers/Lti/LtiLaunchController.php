@@ -29,6 +29,20 @@ class LtiLaunchController extends Controller
             abort(422, $tool->reason ?? 'LTI validation failed.');
         }
 
+        if ($tool->getLaunchType() === LtiTool::LAUNCH_TYPE_CONTENT_ITEM) {
+            $params = $tool->getMessageParameters();
+            session([
+                'lti_deep_link' => [
+                    'return_url' => $params['content_item_return_url'] ?? $params['launch_presentation_return_url'] ?? null,
+                    'accept_multiple' => $params['accept_multiple'] ?? false,
+                    'data' => $params['data'] ?? '',
+                    'platform_pk' => $tool->platform->getRecordId(),
+                ],
+            ]);
+
+            return redirect()->route('lti.deep-link');
+        }
+
         $userResult = $tool->userResult;
         $platform = $tool->platform;
 
@@ -56,6 +70,21 @@ class LtiLaunchController extends Controller
                 'deployment_id' => $tool->deploymentId ?? request('lti_deployment_id'),
                 'course_slug' => $courseModel?->slug,
                 'launched_at' => now()->toIso8601String(),
+                'resource_link_id' => $tool->resourceLink?->getRecordId(),
+                'context_id' => $tool->context?->getRecordId(),
+                'user_result_id' => $userResult->getRecordId(),
+                'claims' => [
+                    'platform_issuer' => $platform->platformId,
+                    'platform_client_id' => $platform->clientId,
+                    'platform_name' => $platform->consumerName ?: $platform->name,
+                    'platform_guid' => $platform->consumerGuid,
+                    'context_title' => $tool->context?->title,
+                    'resource_link_title' => $tool->resourceLink?->title,
+                    'lti_version' => $tool->ltiVersion?->value,
+                    'user_fullname' => $userResult->fullname,
+                    'user_email' => $userResult->email,
+                    'user_roles' => $userResult->roles,
+                ],
             ],
         ]);
 

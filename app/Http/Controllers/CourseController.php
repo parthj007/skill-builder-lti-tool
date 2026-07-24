@@ -10,6 +10,9 @@ use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use LonghornOpen\LaravelCelticLTI\LtiTool;
+use ceLTIc\LTI\Enum\ServiceAction;
+use ceLTIc\LTI\Outcome;
 
 class CourseController extends Controller
 {
@@ -58,7 +61,7 @@ class CourseController extends Controller
         $launch = session('lti_launch');
         abort_unless($launch && ($launch['course_slug'] ?? null) === $course->slug, 403);
 
-        CourseCompletion::query()->updateOrCreate([
+        $completion = CourseCompletion::query()->updateOrCreate([
             'course_id' => $course->id,
             'lti_registration_id' => $user->lti_registration_id,
             'lti_user_identifier' => $user->lti_user_identifier,
@@ -66,6 +69,22 @@ class CourseController extends Controller
             'lti_deployment_id' => $launch['deployment_id'],
             'completed_at' => now(),
         ]);
+
+        $resourceLinkId = $launch['resource_link_id'] ?? null;
+        $userResultId = $launch['user_result_id'] ?? null;
+
+        if ($resourceLinkId && $userResultId && empty($completion->ags_score_sent_at)) {
+            $tool = LtiTool::getLtiTool();
+            $resourceLink = $tool->getResourceLinkById($resourceLinkId);
+            $userResult = $tool->getUserResultById($userResultId);
+
+            if ($resourceLink->hasScoreService()) {
+                $outcome = new Outcome(1.0, 1.0, 'Completed', 'FullyGraded');
+                $resourceLink->doOutcomesService(ServiceAction::Write, $outcome, $userResult);
+                
+                $completion->update(['ags_score_sent_at' => now()]);
+            }
+        }
 
         return back()->with('success', 'Course marked as complete.');
     }

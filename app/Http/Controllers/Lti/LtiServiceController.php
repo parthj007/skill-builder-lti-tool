@@ -9,13 +9,16 @@ use ceLTIc\LTI\Context;
 use ceLTIc\LTI\Enum\ServiceAction;
 use ceLTIc\LTI\LineItem;
 use ceLTIc\LTI\Outcome;
+use ceLTIc\LTI\Platform;
 use ceLTIc\LTI\ResourceLink;
 use ceLTIc\LTI\UserResult;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use LonghornOpen\LaravelCelticLTI\DataConnector\DataConnectorProviderFactory;
 use LonghornOpen\LaravelCelticLTI\LtiTool;
+use LonghornOpen\LaravelCelticLTI\PlatformCreator;
 use Throwable;
 
 /**
@@ -93,6 +96,55 @@ class LtiServiceController extends Controller
             ],
             'platforms' => $platforms,
         ]);
+    }
+
+    public function storePlatform(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'platform_id' => ['required', 'string'],
+            'client_id' => ['required', 'string'],
+            'deployment_id' => ['required', 'string'],
+            'jku' => ['required', 'string'],
+            'authentication_url' => ['required', 'string'],
+            'access_token_url' => ['required', 'string'],
+        ]);
+
+        $dataConnector = DataConnectorProviderFactory::getDataConnectorProvider()->getDataConnector();
+
+        try {
+            PlatformCreator::createLTI1p3Platform(
+                $dataConnector,
+                $data['platform_id'],
+                $data['deployment_id'],
+                $data['client_id'],
+                $data['jku'],
+                null,
+                'RS256',
+                $data['authentication_url'],
+                $data['access_token_url'],
+                null
+            );
+
+            return redirect()->route('lti.services.config')->with('success', 'Platform successfully registered.');
+        } catch (Throwable $e) {
+            return redirect()->route('lti.services.config')->with('error', 'Error registering platform: ' . $e->getMessage());
+        }
+    }
+
+    public function deletePlatform(int $id): RedirectResponse
+    {
+        try {
+            $dataConnector = DataConnectorProviderFactory::getDataConnectorProvider()->getDataConnector();
+            $platform = Platform::fromRecordId($id, $dataConnector);
+            
+            if ($platform) {
+                $dataConnector->deletePlatform($platform);
+            }
+            
+            return redirect()->route('lti.services.config')->with('success', 'Platform registration removed.');
+        } catch (Throwable $e) {
+            return redirect()->route('lti.services.config')->with('error', 'Error deleting platform: ' . $e->getMessage());
+        }
     }
 
     public function launch(): View

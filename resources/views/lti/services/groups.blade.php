@@ -79,4 +79,19 @@
             </div>
         @endif
     @endif
+
+    <div class="card" style="background-color: #f8f9fa; border-left: 4px solid #0052cc;">
+        <h3 style="margin-top:0; color:#0052cc;">Testing Guide: Groups Service</h3>
+        <p style="margin-bottom: 8px;"><strong>How to test:</strong></p>
+        <ul style="margin-top: 0; padding-left: 20px; color:#4a5057; font-size: 14px;">
+            <li>First, complete a basic LTI Launch from a course context in your platform.</li>
+            <li>Ensure the tool has been granted the `https://purl.imsglobal.org/spec/lti-gs/scope/contextgroup.readonly` scope.</li>
+            <li>Click the "Fetch groups" button above.</li>
+        </ul>
+        <p style="margin-bottom: 8px;"><strong>Expected Output:</strong></p>
+        <ul style="margin-top: 0; padding-left: 20px; color:#4a5057; font-size: 14px;">
+            <li>The tool will retrieve the course's group configuration.</li>
+            <li>Tables will appear below listing all Group Sets (categories) and individual Groups created in the LMS course.</li>
+        </ul>
+    </div>
 @endsection

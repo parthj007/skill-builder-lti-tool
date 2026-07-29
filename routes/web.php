@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/courses');
+Route::redirect('/', '/lti/services');
 
 // LTI endpoints stay public: they are hit by the platform / mid-flow browser
 // redirects, and the launch endpoint itself is what creates the session.
@@ -38,9 +38,12 @@ Route::prefix('lti/services')->name('lti.services.')->group(function (): void {
     Route::post('tool-settings/fetch', [LtiServiceController::class, 'toolSettingsFetch'])->name('tool-settings.fetch');
     Route::post('tool-settings/save', [LtiServiceController::class, 'toolSettingsSave'])->name('tool-settings.save');
     Route::get('keys', [LtiServiceController::class, 'keys'])->name('keys');
+    Route::post('platforms', [LtiServiceController::class, 'storePlatform'])->name('platforms.store');
+    Route::delete('platforms/{id}', [LtiServiceController::class, 'deletePlatform'])->name('platforms.delete');
 });
 
 Route::view('login', 'auth.login')->name('login');
+Route::get('courses', [CourseController::class, 'index'])->name('courses.index');
 
 Route::middleware('auth')->group(function (): void {
     Route::post('logout', function (Request $request) {
@@ -52,7 +55,6 @@ Route::middleware('auth')->group(function (): void {
     })->name('logout');
 
     Route::controller(CourseController::class)->group(function (): void {
-        Route::get('courses', 'index')->name('courses.index');
         Route::get('courses/{course:slug}', 'show')->name('courses.show');
         Route::post('courses/{course:slug}/complete', 'complete')->name('courses.complete');
     });

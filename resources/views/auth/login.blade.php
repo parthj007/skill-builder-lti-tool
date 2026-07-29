@@ -15,8 +15,9 @@
             Go to Katalyst, sign in there, and launch a course. You will land
             back here with an authenticated session.
         </p>
-        <p style="margin-top: 24px;">
+        <p style="margin-top: 24px; display: flex; gap: 12px; justify-content: center;">
             <a class="button" href="http://b2c.local">Open Katalyst</a>
+            <a class="button secondary" href="{{ route('lti.services.config') }}">LTI Configuration Setup</a>
         </p>
     </div>
 @endsection

@@ -42,4 +42,20 @@
             <pre class="dump">{{ json_encode($launch, JSON_PRETTY_PRINT) }}</pre>
         </div>
     @endif
+
+    <div class="card" style="background-color: #f8f9fa; border-left: 4px solid #0052cc;">
+        <h3 style="margin-top:0; color:#0052cc;">Testing Guide: Login & Launch</h3>
+        <p style="margin-bottom: 8px;"><strong>How to test:</strong></p>
+        <ul style="margin-top: 0; padding-left: 20px; color:#4a5057; font-size: 14px;">
+            <li>In your LTI Platform (e.g. Katalyst, Canvas), add a basic LTI 1.3 External Tool link to a course or module.</li>
+            <li>Click the link as a Learner or Instructor.</li>
+            <li>The platform will send an OIDC login initiation, then redirect to the tool's launch endpoint.</li>
+        </ul>
+        <p style="margin-bottom: 8px;"><strong>Expected Output:</strong></p>
+        <ul style="margin-top: 0; padding-left: 20px; color:#4a5057; font-size: 14px;">
+            <li>The tool will establish an active session.</li>
+            <li>This page will change from "No active launch" to "Active launch".</li>
+            <li>You will see the user's name, role, course context, and the full LTI JWT claims payload displayed above.</li>
+        </ul>
+    </div>
 @endsection

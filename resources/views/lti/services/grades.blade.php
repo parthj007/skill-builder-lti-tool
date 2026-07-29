@@ -69,4 +69,19 @@
             @endif
         </div>
     @endif
+
+    <div class="card" style="background-color: #f8f9fa; border-left: 4px solid #0052cc;">
+        <h3 style="margin-top:0; color:#0052cc;">Testing Guide: Assignment & Grades (AGS)</h3>
+        <p style="margin-bottom: 8px;"><strong>How to test:</strong></p>
+        <ul style="margin-top: 0; padding-left: 20px; color:#4a5057; font-size: 14px;">
+            <li>First, complete a basic LTI Launch from your platform. Ensure the tool is configured with AGS scopes (e.g., `https://purl.imsglobal.org/spec/lti-ags/scope/lineitem`, `https://purl.imsglobal.org/spec/lti-ags/scope/score`).</li>
+            <li>For <strong>Line items</strong>: Click "Fetch line items" above.</li>
+            <li>For <strong>Score</strong>: Enter a test score and optional comment, then click "Send test score".</li>
+        </ul>
+        <p style="margin-bottom: 8px;"><strong>Expected Output:</strong></p>
+        <ul style="margin-top: 0; padding-left: 20px; color:#4a5057; font-size: 14px;">
+            <li><strong>Line items</strong>: A table will display the assignments/gradebook columns associated with this tool link in the platform.</li>
+            <li><strong>Score</strong>: A success message indicates the score was accepted by the platform. You can log into your platform's gradebook as an instructor to verify the score appears for the user who performed the launch.</li>
+        </ul>
+    </div>
 @endsection

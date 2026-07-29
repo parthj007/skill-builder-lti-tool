@@ -24,7 +24,7 @@ class DeepLinkController extends Controller
     {
         $context = session('lti_deep_link');
 
-        abort_unless(is_array($context) && !empty($context['return_url']), 403, 'No deep linking launch in this session.');
+        abort_unless(is_array($context) && ! empty($context['return_url']), 403, 'No deep linking launch in this session.');
 
         return view('deep-link.picker', [
             'courses' => Course::query()->where('is_active', true)->orderBy('title')->get(),
@@ -41,7 +41,7 @@ class DeepLinkController extends Controller
     {
         $context = session('lti_deep_link');
 
-        abort_unless(is_array($context) && !empty($context['return_url']), 403, 'No deep linking launch in this session.');
+        abort_unless(is_array($context) && ! empty($context['return_url']), 403, 'No deep linking launch in this session.');
 
         $slugs = array_values(array_filter((array) $request->input('courses', [])));
 
@@ -57,19 +57,26 @@ class DeepLinkController extends Controller
         // issuer and deployment_id claims.
         $tool->platform = Platform::fromRecordId((int) $context['platform_pk'], $tool->getDataConnector());
 
-        $items = $courses->map(function (Course $course): LtiLinkItem {
-            $item = new LtiLinkItem();
+        $items = $courses->map(function (Course $course) use ($request): LtiLinkItem {
+            $item = new LtiLinkItem;
             $item->setTitle($course->title);
             $item->setText((string) $course->description);
             $item->setUrl(route('lti.launch', ['course' => $course->slug]));
             $item->addCustom('course_slug', $course->slug);
+
+            if ($request->filled('custom_course_id')) {
+                $item->addCustom('course_id', $request->input('custom_course_id'));
+            }
+            if ($request->filled('custom_provider_id')) {
+                $item->addCustom('provider_id', $request->input('custom_provider_id'));
+            }
 
             return $item;
         })->all();
 
         $params = ['content_items' => Item::toJson($items, LtiVersion::V1P3)];
 
-        if (!empty($context['data'])) {
+        if (! empty($context['data'])) {
             $params['data'] = (string) $context['data'];
         }
 

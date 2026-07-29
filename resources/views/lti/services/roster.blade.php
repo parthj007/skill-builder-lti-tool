@@ -52,4 +52,19 @@
             </div>
         @endif
     @endif
+
+    <div class="card" style="background-color: #f8f9fa; border-left: 4px solid #0052cc;">
+        <h3 style="margin-top:0; color:#0052cc;">Testing Guide: Course Roster (NRPS)</h3>
+        <p style="margin-bottom: 8px;"><strong>How to test:</strong></p>
+        <ul style="margin-top: 0; padding-left: 20px; color:#4a5057; font-size: 14px;">
+            <li>First, complete a basic LTI Launch from your platform (so this tool has an active session and knows which course context you are in).</li>
+            <li>Ensure the tool has been granted the `https://purl.imsglobal.org/spec/lti-nrps/scope/contextmembership.readonly` scope in the LTI configuration (Step 1).</li>
+            <li>Return to this page and click the "Fetch roster" button.</li>
+        </ul>
+        <p style="margin-bottom: 8px;"><strong>Expected Output:</strong></p>
+        <ul style="margin-top: 0; padding-left: 20px; color:#4a5057; font-size: 14px;">
+            <li>The tool makes a server-to-server API call to the platform using its OAuth2 access token.</li>
+            <li>A table will populate below showing the full list of enrolled students, instructors, and their email addresses and roles for the course you launched from.</li>
+        </ul>
+    </div>
 @endsection

@@ -115,6 +115,21 @@
             background: #fff8e6; color: #8a6100; border: 1px solid #f0dca3;
             border-radius: 8px; padding: 10px 14px; font-size: 13px; margin: 8px 0;
         }
+        .top-nav {
+            background: #232f3e;
+            padding: 10px 32px;
+            display: flex;
+            gap: 24px;
+        }
+        .top-nav a {
+            color: #d6e0ea;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .top-nav a:hover, .top-nav a.active {
+            color: #ff9900;
+        }
     </style>
 </head>
 <body>
@@ -132,6 +147,10 @@
             @endauth
         </div>
     </header>
+    <nav class="top-nav">
+        <a href="{{ route('lti.services.index') }}" class="{{ request()->is('lti/services*') ? 'active' : '' }}">🛠️ LTI Services & Setup</a>
+        <a href="{{ route('courses.index') }}" class="{{ request()->is('courses*') ? 'active' : '' }}">📚 Course Catalog</a>
+    </nav>
     <main>
         @if (session('success'))
             <div class="flash">{{ session('success') }}</div>

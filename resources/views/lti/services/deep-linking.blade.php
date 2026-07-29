@@ -40,4 +40,21 @@
             </p>
         </div>
     @endif
+
+    <div class="card" style="background-color: #f8f9fa; border-left: 4px solid #0052cc;">
+        <h3 style="margin-top:0; color:#0052cc;">Testing Guide: Deep Linking</h3>
+        <p style="margin-bottom: 8px;"><strong>How to test:</strong></p>
+        <ul style="margin-top: 0; padding-left: 20px; color:#4a5057; font-size: 14px;">
+            <li>In your LTI Platform, look for an option to "Add Content", "Import from Tool", or "Deep Link" when building a course module.</li>
+            <li>Select this tool. The platform will send an <code>LtiDeepLinkingRequest</code> to the tool.</li>
+            <li>The tool will display the Course Picker UI where you can optionally set a custom Provider ID or Course ID.</li>
+            <li>Select a course and click "Send selection".</li>
+        </ul>
+        <p style="margin-bottom: 8px;"><strong>Expected Output:</strong></p>
+        <ul style="margin-top: 0; padding-left: 20px; color:#4a5057; font-size: 14px;">
+            <li>The tool redirects you back to the platform.</li>
+            <li>The platform should now display a new link to the specific course you selected.</li>
+            <li>This page will change to "Response sent", showing the JWT payload details returned to the platform.</li>
+        </ul>
+    </div>
 @endsection

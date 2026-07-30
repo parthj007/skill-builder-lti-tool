@@ -6,10 +6,13 @@ namespace App\Http\Controllers\Lti;
 
 use App\Http\Controllers\Controller;
 use App\Models\Course;
+use App\Models\LtiRegistration;
 use App\Models\User;
+use ceLTIc\LTI\Platform;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use LonghornOpen\LaravelCelticLTI\LtiTool;
 
@@ -22,6 +25,9 @@ class LtiLaunchController extends Controller
         Request $request,
         ?string $course = null,
     ): RedirectResponse {
+        // TEMP DEBUG: remove once the "Platform not found" mismatch is confirmed/fixed.
+        Log::info('LTI incoming request', $request->only(['iss', 'client_id', 'lti_deployment_id', 'login_hint', 'target_link_uri']));
+
         $tool = LtiTool::getLtiTool();
         $tool->handleRequest();
 
@@ -50,8 +56,10 @@ class LtiLaunchController extends Controller
             abort(422, 'LTI launch payload carries no user identity.');
         }
 
+        $registration = $this->resolveRegistration($platform);
+
         $user = $this->provisionUser(
-            (int) $platform->getRecordId(),
+            $registration->id,
             $userResult->ltiUserId,
             $userResult->fullname,
             $userResult->email,
@@ -60,14 +68,20 @@ class LtiLaunchController extends Controller
         $request->session()->regenerate();
         Auth::login($user);
 
+        // celtic pins the OIDC redirect_uri to whichever URL the login-init request
+        // arrived on (the single, course-less URL registered with the platform), so
+        // the `{course}` route segment is never populated on a real platform launch.
+        // The actual target is only available via the verified target_link_uri claim.
+        $course ??= $this->courseSlugFromTargetLinkUri($tool->getMessageParameters()['target_link_uri'] ?? null);
+
         $courseModel = $course
             ? Course::query()->where('slug', $course)->where('is_active', true)->first()
             : null;
 
         session([
             'lti_launch' => [
-                'registration_id' => $platform->getRecordId(),
-                'deployment_id' => $tool->deploymentId ?? request('lti_deployment_id'),
+                'registration_id' => $registration->id,
+                'deployment_id' => $platform->deploymentId,
                 'course_slug' => $courseModel?->slug,
                 'launched_at' => now()->toIso8601String(),
                 'resource_link_id' => $tool->resourceLink?->getRecordId(),
@@ -91,6 +105,45 @@ class LtiLaunchController extends Controller
         return $courseModel
             ? redirect()->route('courses.show', $courseModel)
             : redirect()->route('courses.index');
+    }
+
+    /**
+     * The celtic/lti package tracks platforms in its own `lti2_consumer` table
+     * (managed via the LTI Configuration page), which is a different record
+     * from the app-level `LtiRegistration` that `users.lti_registration_id`
+     * and `course_completions.lti_registration_id` actually reference. Keep
+     * the two in sync here, using the just-verified launch as the source of
+     * truth for the app-level record.
+     */
+    private function resolveRegistration(Platform $platform): LtiRegistration
+    {
+        $registration = LtiRegistration::query()->firstOrNew([
+            'platform_issuer' => $platform->platformId,
+            'client_id' => $platform->clientId,
+        ]);
+
+        $registration->name = $platform->consumerName ?: ($platform->name ?: $platform->platformId);
+        $registration->platform_oidc_authentication_url = $platform->authenticationUrl;
+        $registration->platform_jwks_url = $platform->jku;
+        $registration->deployment_ids = array_values(array_unique(array_filter([
+            ...($registration->deployment_ids ?? []),
+            $platform->deploymentId,
+        ])));
+        $registration->is_active = true;
+        $registration->save();
+
+        return $registration;
+    }
+
+    private function courseSlugFromTargetLinkUri(?string $targetLinkUri): ?string
+    {
+        if (!$targetLinkUri) {
+            return null;
+        }
+
+        $path = parse_url($targetLinkUri, PHP_URL_PATH) ?: '';
+
+        return preg_match('#/lti/launch/([^/]+)$#', $path, $matches) ? $matches[1] : null;
     }
 
     private function provisionUser(int $registrationId, string $sub, ?string $name, ?string $email): User

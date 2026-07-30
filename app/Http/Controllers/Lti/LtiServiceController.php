@@ -68,6 +68,7 @@ class LtiServiceController extends Controller
                 $settings = json_decode((string) $row->settings, true) ?: [];
 
                 return [
+                    'consumer_pk' => $row->consumer_pk,
                     'name' => $row->consumer_name ?: $row->name,
                     'platform_id' => $row->platform_id,
                     'client_id' => $row->client_id,
@@ -88,6 +89,8 @@ class LtiServiceController extends Controller
                 // URL), so we advertise /lti/launch for both.
                 'login_url' => route('lti.launch'),
                 'launch_url' => route('lti.launch'),
+                'redirect_uri' => route('lti.launch'),
+                'deep_linking_url' => route('lti.deep-link'),
                 'jwks_url' => route('lti.jwks'),
                 'signature_method' => config('lti.lti13.signature_method'),
                 'key_id' => config('lti.lti13.key_id'),

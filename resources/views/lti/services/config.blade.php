@@ -13,6 +13,8 @@
         <dl class="kv">
             <div><dt>OIDC Login Initiation URL</dt><dd><code>{{ $tool['login_url'] }}</code></dd></div>
             <div><dt>Target Link / Launch URL</dt><dd><code>{{ $tool['launch_url'] }}</code></dd></div>
+            <div><dt>Redirect URI</dt><dd><code>{{ $tool['redirect_uri'] }}</code></dd></div>
+            <div><dt>Deep Linking URL</dt><dd><code>{{ $tool['deep_linking_url'] }}</code></dd></div>
             <div><dt>JWKS URL</dt><dd><code>{{ $tool['jwks_url'] }}</code></dd></div>
             <div><dt>Signature method</dt><dd><code>{{ $tool['signature_method'] }}</code></dd></div>
             <div><dt>Key ID (kid)</dt><dd><code>{{ $tool['key_id'] }}</code></dd></div>
